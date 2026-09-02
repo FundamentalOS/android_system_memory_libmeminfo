@@ -61,6 +61,12 @@ bool ExtractAndroidHeapStatsFromFile(const std::string& smaps_path, AndroidHeapS
             which_heap = HEAP_NATIVE;
         } else if (name.starts_with("[anon:GWP-ASan")) {
             which_heap = HEAP_NATIVE;
+        } else if (name.starts_with("[anon:mimalloc")) {
+            // FundamentalOS: mimalloc (the default allocator) names its arenas
+            // [anon:mimalloc] via PR_SET_VMA_ANON_NAME. Without this case they
+            // fall through to HEAP_UNKNOWN, so Debug.getMemoryInfo() reports
+            // Native Heap ~0 and a large Unknown bucket (rolled up as "Android OS").
+            which_heap = HEAP_NATIVE;
         } else if (name.starts_with("[stack")) {
             which_heap = HEAP_STACK;
         } else if (name.starts_with("[anon:stack_and_tls:")) {
